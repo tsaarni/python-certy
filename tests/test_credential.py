@@ -89,6 +89,25 @@ def test_ed25519_certificate():
     isinstance(cred.get_private_key(), ed25519.Ed25519PrivateKey)
 
 
+def test_regenerate_with_different_key_type():
+    cred = Credential().subject("CN=test").generate()
+    assert key_must_be(cred, ec.EllipticCurvePrivateKey, 256)
+    cred.key_type(KeyType.RSA).generate()
+    assert key_must_be(cred, rsa.RSAPrivateKey, 2048)
+    cred.key_type(KeyType.ED25519).generate()
+    assert isinstance(cred.get_private_key(), ed25519.Ed25519PrivateKey)
+
+
+def test_regenerate_with_issuer():
+    ca = Credential().subject("CN=ca")
+    cred = Credential().subject("CN=joe").generate()
+    assert cred.get_certificate().extensions.get_extension_for_class(x509.BasicConstraints).value.ca == True
+    cred.issuer(ca).generate()
+    cert = cred.get_certificate()
+    assert cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca == False
+    assert cert.extensions.get_extension_for_class(x509.KeyUsage).value.digital_signature == True
+
+
 def test_expires():
     cred = Credential().subject("CN=test").expires(timedelta(days=365)).generate()
     cert = cred.get_certificate()

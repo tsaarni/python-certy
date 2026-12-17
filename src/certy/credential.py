@@ -205,12 +205,7 @@ class Credential(object):
         """
         if not isinstance(key_size, int):
             raise ValueError("Key size must be an integer")
-        if self._key_type == KeyType.EC and key_size not in (256, 384, 521):
-            raise ValueError("EC key size must be 256, 384, or 521")
-        elif self._key_type == KeyType.RSA and key_size < 1024:
-            raise ValueError("RSA key size must be at least 1024")
-        elif self._key_type == KeyType.ED25519 and key_size != 256:
-            raise ValueError("ED25519 key size must be 256")
+        _validate_key_size(self._key_type, key_size)
         self._key_size = key_size
         return self
 
@@ -345,28 +340,35 @@ class Credential(object):
             # Recursively generate the issuer(s) first.
             effective_issuer = self._issuer._ensure_generated()
 
-        if self._key_type is None:
-            self._key_type = KeyType.EC
+        effective_key_type = self._key_type
+        if effective_key_type is None:
+            effective_key_type = KeyType.EC
 
-        if self._key_size is None:
-            if self._key_type == KeyType.EC:
-                self._key_size = 256
-            elif self._key_type == KeyType.RSA:
-                self._key_size = 2048
-            elif self._key_type == KeyType.ED25519:
-                self._key_size = 256
+        effective_key_size = self._key_size
+        if effective_key_size is None:
+            if effective_key_type == KeyType.EC:
+                effective_key_size = 256
+            elif effective_key_type == KeyType.RSA:
+                effective_key_size = 2048
+            elif effective_key_type == KeyType.ED25519:
+                effective_key_size = 256
             else:
                 raise ValueError("Unknown key type")
+        else:
+            # Validate again, since key_size() may have been called before key_type().
+            _validate_key_size(effective_key_type, effective_key_size)
 
-        if self._is_ca is None:
+        effective_is_ca = self._is_ca
+        if effective_is_ca is None:
             no_explicit_issuer = self._issuer is None
-            self._is_ca = no_explicit_issuer
+            effective_is_ca = no_explicit_issuer
 
-        if self._key_usages is None:
-            if self._is_ca:
-                self._key_usages = [KeyUsage.KEY_CERT_SIGN, KeyUsage.CRL_SIGN]
+        effective_key_usages = self._key_usages
+        if effective_key_usages is None:
+            if effective_is_ca:
+                effective_key_usages = [KeyUsage.KEY_CERT_SIGN, KeyUsage.CRL_SIGN]
             else:
-                self._key_usages = [
+                effective_key_usages = [
                     KeyUsage.DIGITAL_SIGNATURE,
                     KeyUsage.KEY_ENCIPHERMENT,
                 ]
@@ -392,7 +394,7 @@ class Credential(object):
         if self._issuer is not None:
             assert self._issuer._subject is not None
 
-        self._private_key = _generate_new_key(self._key_type, self._key_size)
+        self._private_key = _generate_new_key(effective_key_type, effective_key_size)
 
         builder = (
             x509.CertificateBuilder()
@@ -404,7 +406,7 @@ class Credential(object):
             .public_key(self._private_key.public_key())
         )
 
-        builder = builder.add_extension(x509.BasicConstraints(ca=self._is_ca, path_length=None), critical=True)
+        builder = builder.add_extension(x509.BasicConstraints(ca=effective_is_ca, path_length=None), critical=True)
         builder = builder.add_extension(
             x509.SubjectKeyIdentifier.from_public_key(self._private_key.public_key()), critical=False
         )
@@ -418,18 +420,18 @@ class Credential(object):
         if self._subject_alt_names is not None:
             builder = builder.add_extension(x509.SubjectAlternativeName(self._subject_alt_names), critical=False)
 
-        if self._key_usages is not None:
+        if effective_key_usages is not None:
             builder = builder.add_extension(
                 x509.KeyUsage(
-                    digital_signature=KeyUsage.DIGITAL_SIGNATURE in self._key_usages,
-                    content_commitment=KeyUsage.NON_REPUDIATION in self._key_usages,
-                    key_encipherment=KeyUsage.KEY_ENCIPHERMENT in self._key_usages,
-                    data_encipherment=KeyUsage.DATA_ENCIPHERMENT in self._key_usages,
-                    key_agreement=KeyUsage.KEY_AGREEMENT in self._key_usages,
-                    key_cert_sign=KeyUsage.KEY_CERT_SIGN in self._key_usages,
-                    crl_sign=KeyUsage.CRL_SIGN in self._key_usages,
-                    encipher_only=KeyUsage.ENCIPHER_ONLY in self._key_usages,
-                    decipher_only=KeyUsage.DECIPHER_ONLY in self._key_usages,
+                    digital_signature=KeyUsage.DIGITAL_SIGNATURE in effective_key_usages,
+                    content_commitment=KeyUsage.NON_REPUDIATION in effective_key_usages,
+                    key_encipherment=KeyUsage.KEY_ENCIPHERMENT in effective_key_usages,
+                    data_encipherment=KeyUsage.DATA_ENCIPHERMENT in effective_key_usages,
+                    key_agreement=KeyUsage.KEY_AGREEMENT in effective_key_usages,
+                    key_cert_sign=KeyUsage.KEY_CERT_SIGN in effective_key_usages,
+                    crl_sign=KeyUsage.CRL_SIGN in effective_key_usages,
+                    encipher_only=KeyUsage.ENCIPHER_ONLY in effective_key_usages,
+                    decipher_only=KeyUsage.DECIPHER_ONLY in effective_key_usages,
                 ),
                 critical=True,
             )
@@ -601,6 +603,15 @@ class Credential(object):
 
 
 # Helper functions
+
+
+def _validate_key_size(key_type: KeyType | None, key_size: int) -> None:
+    if key_type == KeyType.EC and key_size not in (256, 384, 521):
+        raise ValueError("EC key size must be 256, 384, or 521")
+    elif key_type == KeyType.RSA and key_size < 1024:
+        raise ValueError("RSA key size must be at least 1024")
+    elif key_type == KeyType.ED25519 and key_size != 256:
+        raise ValueError("ED25519 key size must be 256")
 
 
 def _generate_new_key(key_type: KeyType, key_size: int) -> rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey:
