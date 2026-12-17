@@ -100,6 +100,9 @@
 <li><a class="reference internal" href="#certy.KeyType"><code class="docutils literal notranslate"><span class="pre">KeyType</span></code></a><ul>
 <li><a class="reference internal" href="#certy.KeyType.EC"><code class="docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a></li>
 <li><a class="reference internal" href="#certy.KeyType.ED25519"><code class="docutils literal notranslate"><span class="pre">KeyType.ED25519</span></code></a></li>
+<li><a class="reference internal" href="#certy.KeyType.ML_DSA_44"><code class="docutils literal notranslate"><span class="pre">KeyType.ML_DSA_44</span></code></a></li>
+<li><a class="reference internal" href="#certy.KeyType.ML_DSA_65"><code class="docutils literal notranslate"><span class="pre">KeyType.ML_DSA_65</span></code></a></li>
+<li><a class="reference internal" href="#certy.KeyType.ML_DSA_87"><code class="docutils literal notranslate"><span class="pre">KeyType.ML_DSA_87</span></code></a></li>
 <li><a class="reference internal" href="#certy.KeyType.RSA"><code class="docutils literal notranslate"><span class="pre">KeyType.RSA</span></code></a></li>
 </ul>
 </li>
@@ -591,7 +594,7 @@ The PEM bundle includes the certificate itself and its issuers, but not the root
 
 <dl class="py method">
 <dt class="sig sig-object py" id="certy.Credential.get_private_key">
-<span class="sig-name descname"><span class="pre">get_private_key</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/#cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">RSAPrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/#cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">EllipticCurvePrivateKey</span></a></span></span><a class="headerlink" href="#certy.Credential.get_private_key" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_private_key</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/#cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">RSAPrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/#cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">EllipticCurvePrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/#cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">Ed25519PrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">MLDSA44PrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">MLDSA65PrivateKey</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey" title="(in Cryptography v52.0.0-dev1)"><span class="pre">MLDSA87PrivateKey</span></a></span></span><a class="headerlink" href="#certy.Credential.get_private_key" title="Link to this definition"></a></dt>
 <dd><p>Get the private key.</p>
 <p>If the private key has not been generated yet by calling <a class="reference internal" href="#certy.Credential.generate" title="certy.Credential.generate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">generate()</span></code></a>, it is generated automatically.</p>
 <dl class="field-list simple">
@@ -599,7 +602,7 @@ The PEM bundle includes the certificate itself and its issuers, but not the root
 <dd class="field-odd"><p>The private key.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/#cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/#cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey</a></p>
+<dd class="field-even"><p><a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/#cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ec/#cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/#cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey</a> | <a class="reference external" href="https://cryptography.io/en/latest/hazmat/primitives/asymmetric/mldsa/#cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey" title="(in Cryptography v52.0.0-dev1)">cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -645,7 +648,8 @@ The PEM bundle includes the certificate itself and its issuers, but not the root
 <span class="sig-name descname"><span class="pre">key_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#certy.Credential" title="certy.credential.Credential"><span class="pre">Credential</span></a></span></span><a class="headerlink" href="#certy.Credential.key_size" title="Link to this definition"></a></dt>
 <dd><p>Set the key size of this credential.</p>
 <p>If not called, the key size is <code class="docutils literal notranslate"><span class="pre">256</span></code> for <a class="reference internal" href="#certy.KeyType.EC" title="certy.KeyType.EC"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a> and <code class="docutils literal notranslate"><span class="pre">2048</span></code> for <a class="reference internal" href="#certy.KeyType.RSA" title="certy.KeyType.RSA"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.RSA</span></code></a>.
-<a class="reference internal" href="#certy.KeyType.ED25519" title="certy.KeyType.ED25519"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ED25519</span></code></a> has a fixed key size of <code class="docutils literal notranslate"><span class="pre">256</span></code>.</p>
+<a class="reference internal" href="#certy.KeyType.ED25519" title="certy.KeyType.ED25519"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ED25519</span></code></a> has a fixed key size of <code class="docutils literal notranslate"><span class="pre">256</span></code>.
+Key size is not used for <a class="reference internal" href="#certy.KeyType.ML_DSA_44" title="certy.KeyType.ML_DSA_44"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_44</span></code></a>, <a class="reference internal" href="#certy.KeyType.ML_DSA_65" title="certy.KeyType.ML_DSA_65"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_65</span></code></a> and <a class="reference internal" href="#certy.KeyType.ML_DSA_87" title="certy.KeyType.ML_DSA_87"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_87</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>key_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The key size of this credential. Valid values depend on the key type.
@@ -669,7 +673,7 @@ For ED25519 keys, valid value is 256.</p>
 <p>If not called, the key type will be <a class="reference internal" href="#certy.KeyType.EC" title="certy.KeyType.EC"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>key_type</strong> (<a class="reference internal" href="#certy.KeyType" title="certy.KeyType"><em>KeyType</em></a>) – The key type of this credential. Must be <a class="reference internal" href="#certy.KeyType.EC" title="certy.KeyType.EC"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a>, <a class="reference internal" href="#certy.KeyType.RSA" title="certy.KeyType.RSA"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.RSA</span></code></a> or <a class="reference internal" href="#certy.KeyType.ED25519" title="certy.KeyType.ED25519"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ED25519</span></code></a>.</p>
+<dd class="field-odd"><p><strong>key_type</strong> (<a class="reference internal" href="#certy.KeyType" title="certy.KeyType"><em>KeyType</em></a>) – The key type of this credential. One of <a class="reference internal" href="#certy.KeyType" title="certy.KeyType"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType</span></code></a>.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>This credential instance.</p>
@@ -912,6 +916,24 @@ The PEM bundle includes the certificate itself and its issuers, but not the root
 <dt class="sig sig-object py" id="certy.KeyType.ED25519">
 <span class="sig-name descname"><span class="pre">ED25519</span></span><a class="headerlink" href="#certy.KeyType.ED25519" title="Link to this definition"></a></dt>
 <dd><p>Ed25519 key.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="certy.KeyType.ML_DSA_44">
+<span class="sig-name descname"><span class="pre">ML_DSA_44</span></span><a class="headerlink" href="#certy.KeyType.ML_DSA_44" title="Link to this definition"></a></dt>
+<dd><p>ML-DSA-44 key.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="certy.KeyType.ML_DSA_65">
+<span class="sig-name descname"><span class="pre">ML_DSA_65</span></span><a class="headerlink" href="#certy.KeyType.ML_DSA_65" title="Link to this definition"></a></dt>
+<dd><p>ML-DSA-65 key.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="certy.KeyType.ML_DSA_87">
+<span class="sig-name descname"><span class="pre">ML_DSA_87</span></span><a class="headerlink" href="#certy.KeyType.ML_DSA_87" title="Link to this definition"></a></dt>
+<dd><p>ML-DSA-87 key.</p>
 </dd></dl>
 
 <dl class="py attribute">
