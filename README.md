@@ -7,6 +7,8 @@
 Certy provides a simple API for creating X509 certificates and certificate revocation lists on demand when running unit tests.
 No more storing test certificates and private keys in the repository!
 
+Supported key types are EC, RSA, Ed25519 and post-quantum ML-DSA.
+
 Python-certy is a version of similar tool for command line and Golang called [certyaml](https://github.com/tsaarni/certyaml) and [java-certy](https://github.com/tsaarni/java-certy/) for Java.
 
 ## Example
