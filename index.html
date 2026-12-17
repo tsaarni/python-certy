@@ -181,7 +181,7 @@ No more storing test certificates and private keys in the repository!</p>
 <li><p>Server certificate is recognized as end-entity certificate, since it is signed by the CA - <code class="docutils literal notranslate"><span class="pre">server.issuer(ca)</span></code> was called.</p></li>
 <li><p>Key usage is set according to the certificate type: CA certificates are allowed to sign other certificates, end-entity certificates are allowed to be used for TLS server and client authentication.</p></li>
 <li><p>The <code class="docutils literal notranslate"><span class="pre">validFrom</span></code> and <code class="docutils literal notranslate"><span class="pre">validTo</span></code> fields are set to current time and one year in the future, respectively.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">EC</span></code> key type of 256 bits is used.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">EC</span></code> key type with P-384 curve and SHA-384 signature hash is used.</p></li>
 <li><p>Serial number is randomly generated.</p></li>
 </ul>
 </section>
@@ -647,14 +647,14 @@ The PEM bundle includes the certificate itself and its issuers, but not the root
 <dt class="sig sig-object py" id="certy.Credential.key_size">
 <span class="sig-name descname"><span class="pre">key_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#certy.Credential" title="certy.credential.Credential"><span class="pre">Credential</span></a></span></span><a class="headerlink" href="#certy.Credential.key_size" title="Link to this definition"></a></dt>
 <dd><p>Set the key size of this credential.</p>
-<p>If not called, the key size is <code class="docutils literal notranslate"><span class="pre">256</span></code> for <a class="reference internal" href="#certy.KeyType.EC" title="certy.KeyType.EC"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a> and <code class="docutils literal notranslate"><span class="pre">2048</span></code> for <a class="reference internal" href="#certy.KeyType.RSA" title="certy.KeyType.RSA"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.RSA</span></code></a>.
+<p>If not called, the key size is <code class="docutils literal notranslate"><span class="pre">384</span></code> for <a class="reference internal" href="#certy.KeyType.EC" title="certy.KeyType.EC"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.EC</span></code></a> and <code class="docutils literal notranslate"><span class="pre">3072</span></code> for <a class="reference internal" href="#certy.KeyType.RSA" title="certy.KeyType.RSA"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.RSA</span></code></a>.
 <a class="reference internal" href="#certy.KeyType.ED25519" title="certy.KeyType.ED25519"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ED25519</span></code></a> has a fixed key size of <code class="docutils literal notranslate"><span class="pre">256</span></code>.
 Key size is not used for <a class="reference internal" href="#certy.KeyType.ML_DSA_44" title="certy.KeyType.ML_DSA_44"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_44</span></code></a>, <a class="reference internal" href="#certy.KeyType.ML_DSA_65" title="certy.KeyType.ML_DSA_65"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_65</span></code></a> and <a class="reference internal" href="#certy.KeyType.ML_DSA_87" title="certy.KeyType.ML_DSA_87"><code class="xref py py-const docutils literal notranslate"><span class="pre">KeyType.ML_DSA_87</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>key_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The key size of this credential. Valid values depend on the key type.
 For EC keys, valid values are 256, 384, and 521.
-For RSA keys, valid values are 1024, 2048, and 4096.
+For RSA keys, valid values are 1024 and larger, for example 2048, 3072, and 4096.
 For ED25519 keys, valid value is 256.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

@@ -33,7 +33,7 @@ Given defaults are typically OK, which makes simple use very simple:
 * Server certificate is recognized as end-entity certificate, since it is signed by the CA - ``server.issuer(ca)`` was called.
 * Key usage is set according to the certificate type: CA certificates are allowed to sign other certificates, end-entity certificates are allowed to be used for TLS server and client authentication.
 * The ``validFrom`` and ``validTo`` fields are set to current time and one year in the future, respectively.
-* ``EC`` key type of 256 bits is used.
+* ``EC`` key type with P-384 curve and SHA-384 signature hash is used.
 * Serial number is randomly generated.
 
 Complete example: HTTPS server and client
