@@ -212,13 +212,13 @@ class Credential(object):
     def key_size(self, key_size: int) -> Credential:
         """Set the key size of this credential.
 
-        If not called, the key size is ``256`` for :const:`KeyType.EC` and ``2048`` for :const:`KeyType.RSA`.
+        If not called, the key size is ``384`` for :const:`KeyType.EC` and ``3072`` for :const:`KeyType.RSA`.
         :const:`KeyType.ED25519` has a fixed key size of ``256``.
         Key size is not used for :const:`KeyType.ML_DSA_44`, :const:`KeyType.ML_DSA_65` and :const:`KeyType.ML_DSA_87`.
 
         :param key_size: The key size of this credential. Valid values depend on the key type.
             For EC keys, valid values are 256, 384, and 521.
-            For RSA keys, valid values are 1024, 2048, and 4096.
+            For RSA keys, valid values are 1024 and larger, for example 2048, 3072, and 4096.
             For ED25519 keys, valid value is 256.
         :type key_size: int
         :return: This credential instance.
@@ -369,9 +369,9 @@ class Credential(object):
         effective_key_size = self._key_size
         if effective_key_size is None:
             if effective_key_type == KeyType.EC:
-                effective_key_size = 256
+                effective_key_size = 384
             elif effective_key_type == KeyType.RSA:
-                effective_key_size = 2048
+                effective_key_size = 3072
             elif effective_key_type == KeyType.ED25519:
                 effective_key_size = 256
             elif effective_key_type not in _ML_DSA_KEY_TYPES:
@@ -712,7 +712,7 @@ def _preferred_signature_hash_algorithm(
     ),
 ) -> hashes.HashAlgorithm | None:
     if isinstance(private_key, rsa.RSAPrivateKey):
-        return hashes.SHA256()
+        return hashes.SHA384() if private_key.key_size >= 3072 else hashes.SHA256()
     elif isinstance(private_key, ec.EllipticCurvePrivateKey):
         key_size = private_key.curve.key_size
         if key_size == 224 or key_size == 256:
