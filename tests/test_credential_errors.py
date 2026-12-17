@@ -42,6 +42,14 @@ def test_invalid_key_size():
         Credential().subject("CN=joe").key_type(KeyType.ED25519).key_size(123)
     with pytest.raises(ValueError):
         Credential().subject("CN=joe").key_size(256).key_type(KeyType.RSA).generate()
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_DSA_44).key_size(256)
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_DSA_65).key_size(256)
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_DSA_87).key_size(256)
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_size(256).key_type(KeyType.ML_DSA_87).generate()
 
 
 def test_invalid_ca():
