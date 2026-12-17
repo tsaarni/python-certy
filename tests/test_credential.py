@@ -132,7 +132,33 @@ def test_key_usages():
     assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
         digital_signature=True,
         content_commitment=False,
+        key_encipherment=False,
+        data_encipherment=False,
+        key_agreement=False,
+        key_cert_sign=False,
+        crl_sign=False,
+        encipher_only=False,
+        decipher_only=False,
+    )
+
+    cert = Credential().subject("CN=joe").key_type(KeyType.RSA).ca(False).generate().get_certificate()
+    assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
+        digital_signature=True,
+        content_commitment=False,
         key_encipherment=True,
+        data_encipherment=False,
+        key_agreement=False,
+        key_cert_sign=False,
+        crl_sign=False,
+        encipher_only=False,
+        decipher_only=False,
+    )
+
+    cert = Credential().subject("CN=joe").key_type(KeyType.ED25519).ca(False).generate().get_certificate()
+    assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
+        digital_signature=True,
+        content_commitment=False,
+        key_encipherment=False,
         data_encipherment=False,
         key_agreement=False,
         key_cert_sign=False,

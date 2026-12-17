@@ -275,9 +275,10 @@ class Credential(object):
     def key_usages(self, *key_usages: KeyUsage) -> Credential:
         """Set the key usages of this credential.
 
-        If not called, the key usages :const:`KeyUsage.DIGITAL_SIGNATURE` and :const:`KeyUsage.KEY_ENCIPHERMENT` are set
-        to end-entity certificates (:meth:`ca` is :const:`False`), and :const:`KeyUsage.KEY_CERT_SIGN` and
-        :const:`KeyUsage.CRL_SIGN` are set to CA certificates (:meth:`ca` is :const:`True`).
+        If not called, :const:`KeyUsage.KEY_CERT_SIGN` and :const:`KeyUsage.CRL_SIGN` are set to CA certificates
+        (:meth:`ca` is :const:`True`). For end-entity certificates (:meth:`ca` is :const:`False`),
+        :const:`KeyUsage.DIGITAL_SIGNATURE` and :const:`KeyUsage.KEY_ENCIPHERMENT` are set for RSA keys,
+        and :const:`KeyUsage.DIGITAL_SIGNATURE` is set for other key types.
 
         :param key_usages: The key usages of this credential. One or more of :const:`KeyUsage`.
         :type key_usages: tuple[certy.KeyUsage]
@@ -367,11 +368,13 @@ class Credential(object):
         if effective_key_usages is None:
             if effective_is_ca:
                 effective_key_usages = [KeyUsage.KEY_CERT_SIGN, KeyUsage.CRL_SIGN]
-            else:
+            elif effective_key_type == KeyType.RSA:
                 effective_key_usages = [
                     KeyUsage.DIGITAL_SIGNATURE,
                     KeyUsage.KEY_ENCIPHERMENT,
                 ]
+            else:
+                effective_key_usages = [KeyUsage.DIGITAL_SIGNATURE]
 
         if self._serial is None:
             self._serial = x509.random_serial_number()
