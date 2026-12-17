@@ -22,6 +22,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 
 from certy import Credential
+from certy.credential import _preferred_signature_hash_algorithm
 
 
 class CertificateRevocationList(object):
@@ -154,7 +155,7 @@ class CertificateRevocationList(object):
 
         self._crl = builder.sign(
             private_key=self._issuer._private_key,  # type: ignore
-            algorithm=self._issuer._certificate.signature_hash_algorithm,  # type: ignore
+            algorithm=_preferred_signature_hash_algorithm(self._issuer._private_key),  # type: ignore
         )
 
         return self

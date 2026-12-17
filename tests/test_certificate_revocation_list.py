@@ -17,8 +17,9 @@
 from datetime import datetime, timezone
 import pytest
 from cryptography import x509
+from cryptography.hazmat.primitives import hashes
 
-from certy import CertificateRevocationList, Credential
+from certy import CertificateRevocationList, Credential, KeyType
 
 
 @pytest.fixture
@@ -65,6 +66,21 @@ def test_signature(ca):
     got = crl.get_as_der()
     assert got is not None
     assert x509.load_der_x509_crl(got).is_signature_valid(ca.get_private_key().public_key())
+
+
+def test_signature_with_different_key_type_than_issuer():
+    root_ca = Credential().subject("CN=root-ca").key_type(KeyType.ED25519)
+    intermediate_ca = Credential().subject("CN=intermediate-ca").issuer(root_ca).ca()
+    crl = CertificateRevocationList().issuer(intermediate_ca)
+    got = x509.load_der_x509_crl(crl.get_as_der())
+    assert got.is_signature_valid(intermediate_ca.get_private_key().public_key())
+
+    root_ca = Credential().subject("CN=root-ca").key_size(256)
+    intermediate_ca = Credential().subject("CN=intermediate-ca").key_size(384).issuer(root_ca).ca()
+    crl = CertificateRevocationList().issuer(intermediate_ca)
+    got = x509.load_der_x509_crl(crl.get_as_der())
+    assert got.is_signature_valid(intermediate_ca.get_private_key().public_key())
+    assert isinstance(got.signature_hash_algorithm, hashes.SHA384)
 
 
 def test_get_as_pem(ca):
