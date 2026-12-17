@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from cryptography import x509
-from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
@@ -60,9 +60,28 @@ def test_subject_alt_name():
 
 def test_default_key_size():
     cred = Credential().subject("CN=test").generate()
-    assert key_must_be(cred, ec.EllipticCurvePrivateKey, 256)
+    assert key_must_be(cred, ec.EllipticCurvePrivateKey, 384)
     cred = Credential().subject("CN=test").key_type(KeyType.RSA).generate()
-    assert key_must_be(cred, rsa.RSAPrivateKey, 2048)
+    assert key_must_be(cred, rsa.RSAPrivateKey, 3072)
+
+
+def test_signature_hash_algorithm():
+    cred = Credential().subject("CN=test").key_size(256).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA256)
+    cred.key_size(384).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA384)
+    cred.key_size(521).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA512)
+
+    cred = Credential().subject("CN=test").key_type(KeyType.RSA).key_size(2048).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA256)
+    cred.key_size(3072).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA384)
+    cred.key_size(4096).generate()
+    assert isinstance(cred.get_certificate().signature_hash_algorithm, hashes.SHA384)
+
+    cred = Credential().subject("CN=test").key_type(KeyType.ED25519).generate()
+    assert cred.get_certificate().signature_hash_algorithm is None
 
 
 def test_ec_key_sizes():
@@ -100,9 +119,9 @@ def test_ml_dsa_certificate():
 
 def test_regenerate_with_different_key_type():
     cred = Credential().subject("CN=test").generate()
-    assert key_must_be(cred, ec.EllipticCurvePrivateKey, 256)
+    assert key_must_be(cred, ec.EllipticCurvePrivateKey, 384)
     cred.key_type(KeyType.RSA).generate()
-    assert key_must_be(cred, rsa.RSAPrivateKey, 2048)
+    assert key_must_be(cred, rsa.RSAPrivateKey, 3072)
     cred.key_type(KeyType.ED25519).generate()
     assert isinstance(cred.get_private_key(), ed25519.Ed25519PrivateKey)
 
