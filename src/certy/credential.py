@@ -457,7 +457,7 @@ class Credential(object):
 
         self._certificate = builder.sign(
             effective_issuer._private_key,  # type: ignore
-            _preferred_signature_hash_algorithm(effective_issuer._key_type, effective_issuer._key_size),  # type: ignore
+            _preferred_signature_hash_algorithm(effective_issuer._private_key),  # type: ignore
         )
         return self
 
@@ -639,10 +639,13 @@ def _as_general_names(names: list[str]) -> x509.GeneralNames:
     return x509.GeneralNames(general_names)
 
 
-def _preferred_signature_hash_algorithm(key_type: KeyType, key_size: int) -> hashes.HashAlgorithm | None:
-    if key_type == KeyType.RSA:
+def _preferred_signature_hash_algorithm(
+    private_key: rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey,
+) -> hashes.HashAlgorithm | None:
+    if isinstance(private_key, rsa.RSAPrivateKey):
         return hashes.SHA256()
-    elif key_type == KeyType.EC:
+    elif isinstance(private_key, ec.EllipticCurvePrivateKey):
+        key_size = private_key.curve.key_size
         if key_size == 224 or key_size == 256:
             return hashes.SHA256()
         elif key_size == 384:
@@ -651,7 +654,7 @@ def _preferred_signature_hash_algorithm(key_type: KeyType, key_size: int) -> has
             return hashes.SHA512()
         else:
             raise ValueError(f"Invalid key size: {key_size}")
-    elif key_type == KeyType.ED25519:
+    elif isinstance(private_key, ed25519.Ed25519PrivateKey):
         return None
     else:
-        raise ValueError(f"Invalid key type: {key_type!r}")
+        raise ValueError(f"Invalid key type: {type(private_key)!r}")
