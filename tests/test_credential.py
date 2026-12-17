@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519
+from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from certy import Credential, ExtendedKeyUsage, KeyType, KeyUsage
@@ -87,6 +87,15 @@ def test_ed25519_certificate():
     # Ed25519 has fixed key size, so key_size() should not be used.
     cred = Credential().subject("CN=test").key_type(KeyType.ED25519).generate()
     isinstance(cred.get_private_key(), ed25519.Ed25519PrivateKey)
+
+
+def test_ml_dsa_certificate():
+    cred = Credential().subject("CN=test").key_type(KeyType.ML_DSA_44).generate()
+    assert isinstance(cred.get_private_key(), mldsa.MLDSA44PrivateKey)
+    cred.key_type(KeyType.ML_DSA_65).generate()
+    assert isinstance(cred.get_private_key(), mldsa.MLDSA65PrivateKey)
+    cred.key_type(KeyType.ML_DSA_87).generate()
+    assert isinstance(cred.get_private_key(), mldsa.MLDSA87PrivateKey)
 
 
 def test_regenerate_with_different_key_type():
@@ -155,6 +164,19 @@ def test_key_usages():
     )
 
     cert = Credential().subject("CN=joe").key_type(KeyType.ED25519).ca(False).generate().get_certificate()
+    assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
+        digital_signature=True,
+        content_commitment=False,
+        key_encipherment=False,
+        data_encipherment=False,
+        key_agreement=False,
+        key_cert_sign=False,
+        crl_sign=False,
+        encipher_only=False,
+        decipher_only=False,
+    )
+
+    cert = Credential().subject("CN=joe").key_type(KeyType.ML_DSA_87).ca(False).generate().get_certificate()
     assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
         digital_signature=True,
         content_commitment=False,

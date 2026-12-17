@@ -15,6 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
+        # Test with the minimum supported and the latest cryptography version.
+        cryptography-version: ['49.0.0', 'latest']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -25,6 +27,11 @@ jobs:
           python3 -m venv .venv
           source .venv/bin/activate
           python3 -m pip install -r dev-requirements.txt --upgrade pip
+      - name: Install minimum cryptography version
+        if: matrix.cryptography-version != 'latest'
+        run: |
+          source .venv/bin/activate
+          python3 -m pip install cryptography==${{ matrix.cryptography-version }}
       - name: Run pytest
         run: |
           source .venv/bin/activate

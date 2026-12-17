@@ -82,6 +82,18 @@ def test_signature_with_different_key_type_than_issuer():
     assert got.is_signature_valid(intermediate_ca.get_private_key().public_key())
     assert isinstance(got.signature_hash_algorithm, hashes.SHA384)
 
+    root_ca = Credential().subject("CN=root-ca").key_type(KeyType.ML_DSA_87)
+    intermediate_ca = Credential().subject("CN=intermediate-ca").issuer(root_ca).ca()
+    crl = CertificateRevocationList().issuer(intermediate_ca)
+    got = x509.load_der_x509_crl(crl.get_as_der())
+    assert got.is_signature_valid(intermediate_ca.get_private_key().public_key())
+
+    root_ca = Credential().subject("CN=root-ca")
+    intermediate_ca = Credential().subject("CN=intermediate-ca").key_type(KeyType.ML_DSA_87).issuer(root_ca).ca()
+    crl = CertificateRevocationList().issuer(intermediate_ca)
+    got = x509.load_der_x509_crl(crl.get_as_der())
+    assert got.is_signature_valid(intermediate_ca.get_private_key().public_key())
+
 
 def test_get_as_pem(ca):
     revoked = Credential().issuer(ca).subject("CN=revoked")

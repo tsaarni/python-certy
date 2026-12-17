@@ -22,7 +22,7 @@ from enum import Enum
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519
+from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 
@@ -35,6 +35,15 @@ class KeyType(Enum):
     """RSA key."""
     ED25519 = 3
     """Ed25519 key."""
+    ML_DSA_44 = 4
+    """ML-DSA-44 key."""
+    ML_DSA_65 = 5
+    """ML-DSA-65 key."""
+    ML_DSA_87 = 6
+    """ML-DSA-87 key."""
+
+
+_ML_DSA_KEY_TYPES = (KeyType.ML_DSA_44, KeyType.ML_DSA_65, KeyType.ML_DSA_87)
 
 
 class KeyUsage(Enum):
@@ -102,7 +111,15 @@ class Credential(object):
         self._crl_distribution_point_uri = crl_distribution_point_uri
 
         # Generated attributes
-        self._private_key: rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey | None = None
+        self._private_key: (
+            rsa.RSAPrivateKey
+            | ec.EllipticCurvePrivateKey
+            | ed25519.Ed25519PrivateKey
+            | mldsa.MLDSA44PrivateKey
+            | mldsa.MLDSA65PrivateKey
+            | mldsa.MLDSA87PrivateKey
+            | None
+        ) = None
         self._certificate: x509.Certificate | None = None
 
     def __repr__(self):
@@ -179,13 +196,16 @@ class Credential(object):
 
         If not called, the key type will be :const:`KeyType.EC`.
 
-        :param key_type: The key type of this credential. Must be :const:`KeyType.EC`, :const:`KeyType.RSA` or :const:`KeyType.ED25519`.
+        :param key_type: The key type of this credential. One of :const:`KeyType`.
         :type key_type: KeyType
         :return: This credential instance.
         :rtype: Credential
         """
         if not isinstance(key_type, KeyType):
-            raise ValueError("Key type must be certy.KeyType.EC, certy.KeyType.RSA or certy.KeyType.ED25519")
+            raise ValueError(
+                "Key type must be certy.KeyType.EC, certy.KeyType.RSA, certy.KeyType.ED25519, "
+                "certy.KeyType.ML_DSA_44, certy.KeyType.ML_DSA_65 or certy.KeyType.ML_DSA_87"
+            )
         self._key_type = key_type
         return self
 
@@ -194,6 +214,7 @@ class Credential(object):
 
         If not called, the key size is ``256`` for :const:`KeyType.EC` and ``2048`` for :const:`KeyType.RSA`.
         :const:`KeyType.ED25519` has a fixed key size of ``256``.
+        Key size is not used for :const:`KeyType.ML_DSA_44`, :const:`KeyType.ML_DSA_65` and :const:`KeyType.ML_DSA_87`.
 
         :param key_size: The key size of this credential. Valid values depend on the key type.
             For EC keys, valid values are 256, 384, and 521.
@@ -353,7 +374,7 @@ class Credential(object):
                 effective_key_size = 2048
             elif effective_key_type == KeyType.ED25519:
                 effective_key_size = 256
-            else:
+            elif effective_key_type not in _ML_DSA_KEY_TYPES:
                 raise ValueError("Unknown key type")
         else:
             # Validate again, since key_size() may have been called before key_type().
@@ -512,13 +533,22 @@ class Credential(object):
         self._ensure_generated()
         return b"".join(cert.public_bytes(encoding=serialization.Encoding.PEM) for cert in self._get_chain())
 
-    def get_private_key(self) -> rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey:
+    def get_private_key(
+        self,
+    ) -> (
+        rsa.RSAPrivateKey
+        | ec.EllipticCurvePrivateKey
+        | ed25519.Ed25519PrivateKey
+        | mldsa.MLDSA44PrivateKey
+        | mldsa.MLDSA65PrivateKey
+        | mldsa.MLDSA87PrivateKey
+    ):
         """Get the private key.
 
         If the private key has not been generated yet by calling :meth:`generate`, it is generated automatically.
 
         :return: The private key.
-        :rtype: cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey | cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey
+        :rtype: cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey | cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey | cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey
         """
         self._ensure_generated()
         return self._private_key  # type: ignore
@@ -615,10 +645,22 @@ def _validate_key_size(key_type: KeyType | None, key_size: int) -> None:
         raise ValueError("RSA key size must be at least 1024")
     elif key_type == KeyType.ED25519 and key_size != 256:
         raise ValueError("ED25519 key size must be 256")
+    elif key_type in _ML_DSA_KEY_TYPES:
+        raise ValueError("Key size is not used for ML-DSA")
 
 
-def _generate_new_key(key_type: KeyType, key_size: int) -> rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey:
+def _generate_new_key(
+    key_type: KeyType, key_size: int | None
+) -> (
+    rsa.RSAPrivateKey
+    | ec.EllipticCurvePrivateKey
+    | ed25519.Ed25519PrivateKey
+    | mldsa.MLDSA44PrivateKey
+    | mldsa.MLDSA65PrivateKey
+    | mldsa.MLDSA87PrivateKey
+):
     if key_type == KeyType.RSA:
+        assert key_size is not None
         return rsa.generate_private_key(public_exponent=65537, key_size=key_size)
     elif key_type == KeyType.EC:
         curve = None
@@ -634,6 +676,12 @@ def _generate_new_key(key_type: KeyType, key_size: int) -> rsa.RSAPrivateKey | e
         return ec.generate_private_key(curve)
     elif key_type == KeyType.ED25519:
         return ed25519.Ed25519PrivateKey.generate()
+    elif key_type == KeyType.ML_DSA_44:
+        return mldsa.MLDSA44PrivateKey.generate()
+    elif key_type == KeyType.ML_DSA_65:
+        return mldsa.MLDSA65PrivateKey.generate()
+    elif key_type == KeyType.ML_DSA_87:
+        return mldsa.MLDSA87PrivateKey.generate()
 
     raise ValueError(f"Invalid key type: {key_type}")
 
@@ -654,7 +702,14 @@ def _as_general_names(names: list[str]) -> x509.GeneralNames:
 
 
 def _preferred_signature_hash_algorithm(
-    private_key: rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey,
+    private_key: (
+        rsa.RSAPrivateKey
+        | ec.EllipticCurvePrivateKey
+        | ed25519.Ed25519PrivateKey
+        | mldsa.MLDSA44PrivateKey
+        | mldsa.MLDSA65PrivateKey
+        | mldsa.MLDSA87PrivateKey
+    ),
 ) -> hashes.HashAlgorithm | None:
     if isinstance(private_key, rsa.RSAPrivateKey):
         return hashes.SHA256()
@@ -668,7 +723,10 @@ def _preferred_signature_hash_algorithm(
             return hashes.SHA512()
         else:
             raise ValueError(f"Invalid key size: {key_size}")
-    elif isinstance(private_key, ed25519.Ed25519PrivateKey):
+    elif isinstance(
+        private_key,
+        (ed25519.Ed25519PrivateKey, mldsa.MLDSA44PrivateKey, mldsa.MLDSA65PrivateKey, mldsa.MLDSA87PrivateKey),
+    ):
         return None
     else:
         raise ValueError(f"Invalid key type: {type(private_key)!r}")
