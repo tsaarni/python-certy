@@ -8,7 +8,8 @@ readme = "README.md"
 authors = [{name = "Tero Saarni", email = "tero.saarni@gmail.com"}]
 license = "Apache-2.0"
 classifiers = ["Typing :: Typed"]
-dynamic = ["version", "description"]
+version = "0.2.2"
+dynamic = ["description"]
 dependencies = [
     "cryptography>=50.0.0"
 ]

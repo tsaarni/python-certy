@@ -16,7 +16,9 @@
 
 """Certy is a simple X509 certificate generator for unit and integration tests."""
 
-__version__ = "0.2.2"
+from importlib.metadata import version as _version
+
+__version__ = _version("certy")
 
 from .credential import Credential, KeyType, KeyUsage, ExtendedKeyUsage
 from .certificate_revocation_list import CertificateRevocationList
