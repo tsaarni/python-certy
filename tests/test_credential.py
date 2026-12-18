@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa
+from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa, mlkem
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 from certy import Credential, ExtendedKeyUsage, KeyType, KeyUsage
@@ -117,6 +117,21 @@ def test_ml_dsa_certificate():
     assert isinstance(cred.get_private_key(), mldsa.MLDSA87PrivateKey)
 
 
+def test_ml_kem_certificate():
+    ca = Credential().subject("CN=ca")
+    cred = Credential().subject("CN=test").key_type(KeyType.ML_KEM_768).issuer(ca).generate()
+    assert isinstance(cred.get_private_key(), mlkem.MLKEM768PrivateKey)
+    assert isinstance(cred.get_certificate().public_key(), mlkem.MLKEM768PublicKey)
+    cred.key_type(KeyType.ML_KEM_1024).generate()
+    assert isinstance(cred.get_private_key(), mlkem.MLKEM1024PrivateKey)
+    assert isinstance(cred.get_certificate().public_key(), mlkem.MLKEM1024PublicKey)
+    assert cred.get_certificate().extensions.get_extension_for_class(x509.BasicConstraints).value.ca is False
+
+    # Encapsulate with the public key from the certificate and decapsulate with the private key.
+    shared_secret, ciphertext = cred.get_certificate().public_key().encapsulate()
+    assert cred.get_private_key().decapsulate(ciphertext) == shared_secret
+
+
 def test_regenerate_with_different_key_type():
     cred = Credential().subject("CN=test").generate()
     assert key_must_be(cred, ec.EllipticCurvePrivateKey, 384)
@@ -207,6 +222,31 @@ def test_key_usages():
         encipher_only=False,
         decipher_only=False,
     )
+
+    # ML-KEM gets KeyEncipherment only, also when marked as CA.
+    ca = Credential().subject("CN=ca")
+    for is_ca in (False, True):
+        cert = (
+            Credential()
+            .subject("CN=joe")
+            .key_type(KeyType.ML_KEM_768)
+            .issuer(ca)
+            .ca(is_ca)
+            .generate()
+            .get_certificate()
+        )
+        assert cert.extensions.get_extension_for_class(x509.KeyUsage).value == x509.KeyUsage(
+            digital_signature=False,
+            content_commitment=False,
+            key_encipherment=True,
+            data_encipherment=False,
+            key_agreement=False,
+            key_cert_sign=False,
+            crl_sign=False,
+            encipher_only=False,
+            decipher_only=False,
+        )
+        assert cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca is is_ca
 
     cert = (
         Credential()

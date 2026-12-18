@@ -50,6 +50,22 @@ def test_invalid_key_size():
         Credential().subject("CN=joe").key_type(KeyType.ML_DSA_87).key_size(256)
     with pytest.raises(ValueError):
         Credential().subject("CN=joe").key_size(256).key_type(KeyType.ML_DSA_87).generate()
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_KEM_768).key_size(256)
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_KEM_1024).key_size(256)
+
+
+def test_ml_kem_cannot_sign():
+    # ML-KEM key cannot self-sign.
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").key_type(KeyType.ML_KEM_1024).generate()
+
+    # ML-KEM key cannot sign other certificates.
+    ca = Credential().subject("CN=ca")
+    kem = Credential().subject("CN=kem").key_type(KeyType.ML_KEM_1024).issuer(ca)
+    with pytest.raises(ValueError):
+        Credential().subject("CN=joe").issuer(kem).generate()
 
 
 def test_invalid_ca():
