@@ -37,12 +37,11 @@ pip install certy
 
 ## Development
 
-Create virtual environment by running `python3 -m venv .venv`, then activate it `source .venv/bin/activate`.
-Install dependencies by running `pip install -r dev-requirements.txt`.
-Run tests with `pytest`.
-To build wheel, run `flit build` and check the generated wheel in `dist` directory.
-To find out coverage of tests, execute `coverage run -m pytest` and then `coverage html`.
+Development uses [uv](https://docs.astral.sh/uv/).
+Run tests with `uv run pytest`.
+To build wheel, run `uv build` and check the generated wheel in `dist` directory.
+To find out coverage of tests, execute `uv run coverage run -m pytest` and then `uv run coverage html`.
 The coverage report is generated to `htmlcov/index.html`.
 
-Run `make html` on `docs` directory to generate documentation.
+Run `uv run make -C docs html` to generate documentation.
 Open `docs/_build/html/index.html` to view the generated documentation.

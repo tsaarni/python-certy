@@ -18,21 +18,16 @@ jobs:
         # Test with the minimum supported and the latest cryptography version.
         cryptography-version: ['50.0.0', 'latest']
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Install dependencies into venv
-        run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
-          python3 -m pip install -r dev-requirements.txt --upgrade pip
-      - name: Install minimum cryptography version
-        if: matrix.cryptography-version != 'latest'
-        run: |
-          source .venv/bin/activate
-          python3 -m pip install cryptography==${{ matrix.cryptography-version }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
       - name: Run pytest
-        run: |
-          source .venv/bin/activate
-          pytest
+        if: matrix.cryptography-version == 'latest'
+        run: uv run pytest
+      - name: Run pytest with minimum cryptography version
+        if: matrix.cryptography-version != 'latest'
+        run: uv run --with cryptography==${{ matrix.cryptography-version }} pytest
