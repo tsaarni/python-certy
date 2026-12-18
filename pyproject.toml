@@ -1,13 +1,13 @@
 [build-system]
-requires = ["flit_core"]
+requires = ["flit_core >=3.11,<5"]
 build-backend = "flit_core.buildapi"
 
 [project]
 name = "certy"
 readme = "README.md"
 authors = [{name = "Tero Saarni", email = "tero.saarni@gmail.com"}]
-license = {file = "LICENSE"}
-classifiers = ["License :: OSI Approved :: Apache Software License"]
+license = "Apache-2.0"
+classifiers = ["Typing :: Typed"]
 dynamic = ["version", "description"]
 dependencies = [
     "cryptography>=50.0.0"
@@ -18,6 +18,16 @@ keywords = ["testing", "certificates", "x509", "pki"]
 [project.urls]
 Documentation = "https://tsaarni.github.io/python-certy/"
 Source = "https://github.com/tsaarni/python-certy"
+
+[dependency-groups]
+dev = [
+    "black",
+    "flake8",
+    "pytest",
+    "pytest-cov",
+    "sphinx",
+    "sphinx_rtd_theme",
+]
 
 [tool.black]
 line-length = 120
