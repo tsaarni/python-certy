@@ -16,7 +16,7 @@ jobs:
       matrix:
         python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
         # Test with the minimum supported and the latest cryptography version.
-        cryptography-version: ['49.0.0', 'latest']
+        cryptography-version: ['50.0.0', 'latest']
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

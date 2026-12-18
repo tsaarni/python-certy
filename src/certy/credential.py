@@ -22,7 +22,7 @@ from enum import Enum
 
 from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa
+from cryptography.hazmat.primitives.asymmetric import ec, rsa, ed25519, mldsa, mlkem
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
 
@@ -41,9 +41,14 @@ class KeyType(Enum):
     """ML-DSA-65 key."""
     ML_DSA_87 = 6
     """ML-DSA-87 key."""
+    ML_KEM_768 = 7
+    """ML-KEM-768 key. ML-KEM keys cannot sign, so the issuer must be set."""
+    ML_KEM_1024 = 8
+    """ML-KEM-1024 key. ML-KEM keys cannot sign, so the issuer must be set."""
 
 
 _ML_DSA_KEY_TYPES = (KeyType.ML_DSA_44, KeyType.ML_DSA_65, KeyType.ML_DSA_87)
+_ML_KEM_KEY_TYPES = (KeyType.ML_KEM_768, KeyType.ML_KEM_1024)
 
 
 class KeyUsage(Enum):
@@ -118,6 +123,8 @@ class Credential(object):
             | mldsa.MLDSA44PrivateKey
             | mldsa.MLDSA65PrivateKey
             | mldsa.MLDSA87PrivateKey
+            | mlkem.MLKEM768PrivateKey
+            | mlkem.MLKEM1024PrivateKey
             | None
         ) = None
         self._certificate: x509.Certificate | None = None
@@ -131,7 +138,8 @@ class Credential(object):
         """Set whether this credential is a CA or not.
 
         If CA is set to :const:`True`, the key usage :const:`KeyUsage.KEY_CERT_SIGN` and :const:`KeyUsage.CRL_SIGN` are set
-        to the certificate, and the basic constraints extension is included with ``ca`` field set to :const:`True``.
+        to the certificate (:const:`KeyUsage.KEY_ENCIPHERMENT` for ML-KEM keys), and the basic constraints extension is
+        included with ``ca`` field set to :const:`True``.
 
         If not called, :const:`True` is used for credentials that are self-signed, :const:`False` for credentials that are not.
 
@@ -204,7 +212,8 @@ class Credential(object):
         if not isinstance(key_type, KeyType):
             raise ValueError(
                 "Key type must be certy.KeyType.EC, certy.KeyType.RSA, certy.KeyType.ED25519, "
-                "certy.KeyType.ML_DSA_44, certy.KeyType.ML_DSA_65 or certy.KeyType.ML_DSA_87"
+                "certy.KeyType.ML_DSA_44, certy.KeyType.ML_DSA_65, certy.KeyType.ML_DSA_87, "
+                "certy.KeyType.ML_KEM_768 or certy.KeyType.ML_KEM_1024"
             )
         self._key_type = key_type
         return self
@@ -214,7 +223,8 @@ class Credential(object):
 
         If not called, the key size is ``384`` for :const:`KeyType.EC` and ``3072`` for :const:`KeyType.RSA`.
         :const:`KeyType.ED25519` has a fixed key size of ``256``.
-        Key size is not used for :const:`KeyType.ML_DSA_44`, :const:`KeyType.ML_DSA_65` and :const:`KeyType.ML_DSA_87`.
+        Key size is not used for :const:`KeyType.ML_DSA_44`, :const:`KeyType.ML_DSA_65`, :const:`KeyType.ML_DSA_87`,
+        :const:`KeyType.ML_KEM_768` and :const:`KeyType.ML_KEM_1024`.
 
         :param key_size: The key size of this credential. Valid values depend on the key type.
             For EC keys, valid values are 256, 384, and 521.
@@ -300,6 +310,7 @@ class Credential(object):
         (:meth:`ca` is :const:`True`). For end-entity certificates (:meth:`ca` is :const:`False`),
         :const:`KeyUsage.DIGITAL_SIGNATURE` and :const:`KeyUsage.KEY_ENCIPHERMENT` are set for RSA keys,
         and :const:`KeyUsage.DIGITAL_SIGNATURE` is set for other key types.
+        :const:`KeyUsage.KEY_ENCIPHERMENT` is set for ML-KEM keys, also for CA certificates.
 
         :param key_usages: The key usages of this credential. One or more of :const:`KeyUsage`.
         :type key_usages: tuple[certy.KeyUsage]
@@ -365,6 +376,8 @@ class Credential(object):
         effective_key_type = self._key_type
         if effective_key_type is None:
             effective_key_type = KeyType.EC
+        if self._issuer is None and effective_key_type in _ML_KEM_KEY_TYPES:
+            raise ValueError("Issuer must be set: ML-KEM key cannot be used to self-sign")
 
         effective_key_size = self._key_size
         if effective_key_size is None:
@@ -374,7 +387,7 @@ class Credential(object):
                 effective_key_size = 3072
             elif effective_key_type == KeyType.ED25519:
                 effective_key_size = 256
-            elif effective_key_type not in _ML_DSA_KEY_TYPES:
+            elif effective_key_type not in _ML_DSA_KEY_TYPES + _ML_KEM_KEY_TYPES:
                 raise ValueError("Unknown key type")
         else:
             # Validate again, since key_size() may have been called before key_type().
@@ -387,7 +400,9 @@ class Credential(object):
 
         effective_key_usages = self._key_usages
         if effective_key_usages is None:
-            if effective_is_ca:
+            if effective_key_type in _ML_KEM_KEY_TYPES:
+                effective_key_usages = [KeyUsage.KEY_ENCIPHERMENT]
+            elif effective_is_ca:
                 effective_key_usages = [KeyUsage.KEY_CERT_SIGN, KeyUsage.CRL_SIGN]
             elif effective_key_type == KeyType.RSA:
                 effective_key_usages = [
@@ -542,13 +557,15 @@ class Credential(object):
         | mldsa.MLDSA44PrivateKey
         | mldsa.MLDSA65PrivateKey
         | mldsa.MLDSA87PrivateKey
+        | mlkem.MLKEM768PrivateKey
+        | mlkem.MLKEM1024PrivateKey
     ):
         """Get the private key.
 
         If the private key has not been generated yet by calling :meth:`generate`, it is generated automatically.
 
         :return: The private key.
-        :rtype: cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey | cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey | cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey
+        :rtype: cryptography.hazmat.primitives.asymmetric.rsa.RSAPrivateKey | cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePrivateKey | cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA44PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA65PrivateKey | cryptography.hazmat.primitives.asymmetric.mldsa.MLDSA87PrivateKey | cryptography.hazmat.primitives.asymmetric.mlkem.MLKEM768PrivateKey | cryptography.hazmat.primitives.asymmetric.mlkem.MLKEM1024PrivateKey
         """
         self._ensure_generated()
         return self._private_key  # type: ignore
@@ -647,6 +664,8 @@ def _validate_key_size(key_type: KeyType | None, key_size: int) -> None:
         raise ValueError("ED25519 key size must be 256")
     elif key_type in _ML_DSA_KEY_TYPES:
         raise ValueError("Key size is not used for ML-DSA")
+    elif key_type in _ML_KEM_KEY_TYPES:
+        raise ValueError("Key size is not used for ML-KEM")
 
 
 def _generate_new_key(
@@ -658,6 +677,8 @@ def _generate_new_key(
     | mldsa.MLDSA44PrivateKey
     | mldsa.MLDSA65PrivateKey
     | mldsa.MLDSA87PrivateKey
+    | mlkem.MLKEM768PrivateKey
+    | mlkem.MLKEM1024PrivateKey
 ):
     if key_type == KeyType.RSA:
         assert key_size is not None
@@ -682,6 +703,10 @@ def _generate_new_key(
         return mldsa.MLDSA65PrivateKey.generate()
     elif key_type == KeyType.ML_DSA_87:
         return mldsa.MLDSA87PrivateKey.generate()
+    elif key_type == KeyType.ML_KEM_768:
+        return mlkem.MLKEM768PrivateKey.generate()
+    elif key_type == KeyType.ML_KEM_1024:
+        return mlkem.MLKEM1024PrivateKey.generate()
 
     raise ValueError(f"Invalid key type: {key_type}")
 
